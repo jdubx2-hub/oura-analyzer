@@ -1,11 +1,11 @@
 """Command-line interface."""
 # ruff: noqa: B008
 
-import httpx
 import json
 from datetime import date
 from pathlib import Path
 
+import httpx
 import keyring
 import typer
 
