@@ -72,8 +72,6 @@ def test_normalize_for_workout_logger_keeps_only_essential_fields() -> None:
         "source_record_id": "oura-123",
         "activity_type": "Walking",
         "local_date": "2026-12-08",
-        "started_at": "2026-12-09T01:00:00+00:00",
-        "timezone": "America/Los_Angeles",
         "duration_seconds": 4530,
         "distance_m": 6400.0,
     }
