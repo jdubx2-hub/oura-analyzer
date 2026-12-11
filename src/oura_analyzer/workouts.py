@@ -81,8 +81,6 @@ def normalize_for_workout_logger(
         "source_record_id": str(source_record_id),
         "activity_type": str(activity).replace("_", " ").title(),
         "local_date": local_date,
-        "started_at": started.isoformat() if started else None,
-        "timezone": timezone_name if started else None,
         "duration_seconds": duration_seconds,
         "distance_m": float(distance) if distance is not None else None,
     }
