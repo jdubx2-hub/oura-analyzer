@@ -302,6 +302,9 @@ def sync_workout_logger_command(
         token = get_access_token()
         with OuraAPIClient(token) as client:
             records = get_workouts(client, start_date=parsed_start, end_date=parsed_end)
+        if not records:
+            typer.echo("No Oura workouts found for that date range. Nothing was sent.")
+            return
         items = [
             normalize_for_workout_logger(record, timezone_name=timezone_name)
             for record in records
