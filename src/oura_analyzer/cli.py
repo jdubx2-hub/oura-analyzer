@@ -15,7 +15,7 @@ from oura_analyzer.exports import build_export_package, inspect_export, write_ex
 from oura_analyzer.heart_rate import get_heart_rate
 from oura_analyzer.sleep import get_daily_sleep
 from oura_analyzer.storage import ensure_data_dir
-from oura_analyzer.workouts import get_workouts
+from oura_analyzer.workouts import get_workouts, normalize_for_workout_logger
 
 app = typer.Typer(help="Import and explore your personal Oura data.")
 auth_app = typer.Typer(help="Manage Oura OAuth authorization.")
@@ -279,3 +279,46 @@ def export_command(
 
 if __name__ == "__main__":
     app()
+
+
+@app.command("sync-workout-logger")
+def sync_workout_logger_command(
+    start_date: str = typer.Option(..., "--start-date", help="First day, YYYY-MM-DD."),
+    end_date: str = typer.Option(..., "--end-date", help="Last day, YYYY-MM-DD."),
+    tracker_url: str = typer.Option(
+        "http://localhost:8000",
+        "--tracker-url",
+        help="Base URL of the local Workout Logger API.",
+    ),
+    timezone_name: str = typer.Option(
+        "America/Los_Angeles",
+        "--timezone",
+        help="IANA timezone used to assign each workout's local date.",
+    ),
+) -> None:
+    """Fetch Oura workouts and send only date/type/distance/duration to Workout Logger."""
+    parsed_start, parsed_end = _parse_date_range(start_date, end_date)
+    try:
+        token = get_access_token()
+        with OuraAPIClient(token) as client:
+            records = get_workouts(client, start_date=parsed_start, end_date=parsed_end)
+        items = [
+            normalize_for_workout_logger(record, timezone_name=timezone_name)
+            for record in records
+        ]
+        response = httpx.post(
+            f"{tracker_url.rstrip('/')}/api/v1/import/oura/workouts",
+            json={"items": items},
+            timeout=30.0,
+        )
+        response.raise_for_status()
+        result = response.json()
+    except (OAuthError, OuraAPIError, httpx.HTTPError, ValueError) as exc:
+        typer.echo(f"Workout Logger sync failed: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    typer.echo(
+        f"Workout Logger sync complete: {result.get('created', 0)} created, "
+        f"{result.get('updated', 0)} updated, {result.get('processed', 0)} processed."
+    )
+    typer.echo("Only normalized workout essentials were sent; raw Oura records were not stored.")
