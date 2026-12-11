@@ -1,6 +1,7 @@
 """Command-line interface."""
 # ruff: noqa: B008
 
+import httpx
 import json
 from datetime import date
 from pathlib import Path
@@ -277,10 +278,6 @@ def export_command(
         typer.echo(f"  {name}: unavailable ({error})")
 
 
-if __name__ == "__main__":
-    app()
-
-
 @app.command("sync-workout-logger")
 def sync_workout_logger_command(
     start_date: str = typer.Option(..., "--start-date", help="First day, YYYY-MM-DD."),
@@ -325,3 +322,7 @@ def sync_workout_logger_command(
         f"{result.get('updated', 0)} updated, {result.get('processed', 0)} processed."
     )
     typer.echo("Only normalized workout essentials were sent; raw Oura records were not stored.")
+
+
+if __name__ == "__main__":
+    app()
