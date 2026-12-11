@@ -51,7 +51,7 @@ To print the full response documents to your terminal:
 uv run oura sleep --start-date 2026-10-01 --end-date 2026-10-31 --show-json
 ```
 
-## Fetch workouts
+## Sync workouts into Workout Logger\n\nStart the Workout Logger backend locally, then from the `oura-analyzer` repository run:\n\n```bash\nuv run oura sync-workout-logger \\\n  --start-date 2026-01-01 \\\n  --end-date 2026-12-10\n```\n\nThe command uses the saved Oura OAuth authorization, converts timestamps to `America/Los_Angeles` for the local workout date, and posts only normalized essentials to `http://localhost:8000`. Re-running the same date range updates matching Oura records instead of creating duplicates. User-entered pack weight, RPE, notes, max elevation, and physical-response fields are not overwritten. The import endpoint is intended for local use; do not expose it on a public server until authentication is added.\n\n## Fetch workouts
 
 For example:
 
