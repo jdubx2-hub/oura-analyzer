@@ -306,13 +306,18 @@ def sync_workout_logger_command(
             normalize_for_workout_logger(record, timezone_name=timezone_name)
             for record in records
         ]
-        response = httpx.post(
-            f"{tracker_url.rstrip('/')}/api/v1/import/oura/workouts",
-            json={"items": items},
-            timeout=30.0,
-        )
-        response.raise_for_status()
-        result = response.json()
+        result = {"created": 0, "updated": 0, "processed": 0}
+        endpoint = f"{tracker_url.rstrip('/')}/api/v1/import/oura/workouts"
+        for offset in range(0, len(items), 500):
+            response = httpx.post(
+                endpoint,
+                json={"items": items[offset : offset + 500]},
+                timeout=30.0,
+            )
+            response.raise_for_status()
+            batch_result = response.json()
+            for key in result:
+                result[key] += batch_result.get(key, 0)
     except (OAuthError, OuraAPIError, httpx.HTTPError, ValueError) as exc:
         typer.echo(f"Workout Logger sync failed: {exc}", err=True)
         raise typer.Exit(code=1) from exc
